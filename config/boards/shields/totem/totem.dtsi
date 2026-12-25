@@ -1,20 +1,26 @@
+
+/*
+ * Copyright (c) 2022 The ZMK Contributors
+ * SPDX-License-Identifier: MIT
+ */
+
 #include <dt-bindings/zmk/matrix_transform.h>
 #include "totem-layout.dtsi"
 
-/* Override flash partitions: remove SoftDevice, app starts at 0x1000.
- * RMK v0.7+ erased the pre-flashed SoftDevice when it moved to 0x1000.
- * Without this override ZMK targets 0x27000 and Zephyr's BLE controller
- * crashes on the corrupted SoftDevice remnants. */
-&flash0 {
-	partitions {
-		/delete-node/ partition@1000;
-		/delete-node/ partition@27000;
+/*
+ * Override flash partitions: remove SoftDevice, app starts at 0x1000.
+ */
 
-		code_partition: partition@1000 {
-			label = "code_partition";
-			reg = <0x00001000 0x000ec000>;
-		};
-	};
+&flash0 {
+    partitions {
+        /delete-node/ partition@1000;
+        /delete-node/ partition@27000;
+
+        code_partition: partition@1000 {
+            label = "code_partition";
+            reg = <0x00001000 0x000ec000>;
+        };
+    };
 };
 
 &totem_layout {
@@ -24,39 +30,47 @@
 / {
     chosen {
         zmk,kscan = &kscan0;
+        zmk,matrix_transform = &default_transform;
         zmk,physical-layout = &totem_layout;
     };
 
     default_transform: keymap_transform_0 {
         compatible = "zmk,matrix-transform";
-        columns = <10>;
+        columns = <11>;
         rows = <4>;
-//             | SW01  | SW02  | SW03  | SW04  | SW05  |  | SW05  | SW04  | SW03  | SW02  | SW01  |
-//             | SW06  | SW07  | SW08  | SW09  | SW10  |  | SW10  | SW09  | SW08  | SW07  | SW06  | 
-//      | SW16 | SW11  | SW12  | SW13  | SW14  | SW15  |  | SW15  | SW14  | SW13  | SW12  | SW11  | SW16  |
-//                             | SW17  | SW18  | SW19  |  | SW19  | SW18  | SW17  | 
+
+        /*
+         * TOTEM Plus 1 matrix
+         * 11 columns, 4 rows
+         */
+
         map = <
-                RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4)    RC(0,5) RC(0,6) RC(0,7) RC(0,8) RC(0,9)
-                RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4)    RC(1,5) RC(1,6) RC(1,7) RC(1,8) RC(1,9)
-        RC(3,0) RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4)    RC(2,5) RC(2,6) RC(2,7) RC(2,8) RC(2,9) RC(3,9)
-                                RC(3,2) RC(3,3) RC(3,4)    RC(3,5) RC(3,6) RC(3,7)         
+            RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4)
+            RC(0,6) RC(0,7) RC(0,8) RC(0,9) RC(0,10) RC(1,5)
+
+            RC(3,1) RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4)
+            RC(1,6) RC(1,7) RC(1,8) RC(1,9) RC(1,10) RC(3,9)
+
+            RC(3,0) RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4)
+            RC(2,6) RC(2,7) RC(2,8) RC(2,9) RC(2,10) RC(3,10)
+
+            RC(3,2) RC(3,3) RC(3,4)
+            RC(3,6) RC(3,7) RC(3,8)
         >;
     };
 
-
     kscan0: kscan_0 {
-        compatible = "zmk,kscan-gpio-matrix";   
+        compatible = "zmk,kscan-gpio-matrix";
+        label = "KSCAN";
+
         wakeup-source;
 
-        diode-direction = "col2row"; 
-        
-        row-gpios
-            = <&xiao_d 0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            , <&xiao_d 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            , <&xiao_d 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            , <&xiao_d 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            ;
+        diode-direction = "col2row";
+
+        row-gpios =
+            <&xiao_d 0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+            <&xiao_d 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+            <&xiao_d 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+            <&xiao_d 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
     };
-
-
 };
